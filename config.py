@@ -4,16 +4,37 @@ Weather Adaptive Fruit and Vegetable Intelligence System
 """
 
 import os
+import shutil
+import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
-# Keep matplotlib, torch hub, and ultralytics runtime config/caches inside project workspace
-os.environ.setdefault("YOLO_CONFIG_DIR", str(BASE_DIR / ".yolo_cfg"))
-os.environ.setdefault("MPLCONFIGDIR", str(BASE_DIR / ".mpl_cfg"))
-os.environ.setdefault("TORCH_HOME", str(BASE_DIR / ".torch_cache"))
+IS_SERVERLESS = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+_WRITABLE_ROOT = (not IS_SERVERLESS) and os.access(BASE_DIR, os.W_OK)
+RUNTIME_TMP_DIR = Path(tempfile.gettempdir()) / "fruitvision_runtime"
+_CACHE_BASE = BASE_DIR if _WRITABLE_ROOT else (RUNTIME_TMP_DIR / "cache")
+
+# Keep matplotlib, torch hub, and ultralytics runtime config/caches inside writable directory
+os.environ.setdefault("YOLO_CONFIG_DIR", str(_CACHE_BASE / ".yolo_cfg"))
+os.environ.setdefault("MPLCONFIGDIR", str(_CACHE_BASE / ".mpl_cfg"))
+os.environ.setdefault("TORCH_HOME", str(_CACHE_BASE / ".torch_cache"))
+
+
+def _resolve_sqlite_path() -> Path:
+    env_path = os.environ.get("FRUITVISION_DB_PATH")
+    if env_path:
+        return Path(env_path)
+    bundled_db = BASE_DIR / "database" / "fruitvision.db"
+    if _WRITABLE_ROOT:
+        return bundled_db
+    RUNTIME_TMP_DIR.mkdir(parents=True, exist_ok=True)
+    tmp_db = RUNTIME_TMP_DIR / "fruitvision.db"
+    if bundled_db.exists() and not tmp_db.exists():
+        shutil.copy2(bundled_db, tmp_db)
+    return tmp_db
 
 
 class Config:
@@ -71,12 +92,10 @@ class Config:
 
     RESULTS_DIR = BASE_DIR / "results"
     DATABASE_DIR = BASE_DIR / "database"
-    SQLITE_DB_PATH = Path(
-        os.environ.get("FRUITVISION_DB_PATH", str(DATABASE_DIR / "fruitvision.db"))
-    )
+    SQLITE_DB_PATH = _resolve_sqlite_path()
 
-    UPLOAD_FOLDER = BASE_DIR / "static" / "uploads"
-    PROCESSED_FOLDER = BASE_DIR / "static" / "processed"
+    UPLOAD_FOLDER = (BASE_DIR / "static" / "uploads") if _WRITABLE_ROOT else (RUNTIME_TMP_DIR / "uploads")
+    PROCESSED_FOLDER = (BASE_DIR / "static" / "processed") if _WRITABLE_ROOT else (RUNTIME_TMP_DIR / "processed")
 
     # Dataset Split Ratios (strict 70 / 15 / 15)
     TRAIN_RATIO = 0.70

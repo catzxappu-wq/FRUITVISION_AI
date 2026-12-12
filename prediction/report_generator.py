@@ -26,7 +26,12 @@ from config import Config  # noqa: E402
 
 def generate_inspection_pdf(detail: Dict[str, Any], out_path: Path | None = None) -> Path:
     reports_dir = Config.RESULTS_DIR / "reports"
-    reports_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        reports_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        from config import RUNTIME_TMP_DIR
+        reports_dir = RUNTIME_TMP_DIR / "reports"
+        reports_dir.mkdir(parents=True, exist_ok=True)
     if out_path is None:
         out_path = reports_dir / f"inspection_{detail.get('run_id', 'report')}.pdf"
 
@@ -103,7 +108,12 @@ def generate_inspection_pdf(detail: Dict[str, Any], out_path: Path | None = None
 
 def generate_evaluation_pdf(out_path: Path | None = None) -> Path:
     reports_dir = Config.RESULTS_DIR / "reports"
-    reports_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        reports_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        from config import RUNTIME_TMP_DIR
+        reports_dir = RUNTIME_TMP_DIR / "reports"
+        reports_dir.mkdir(parents=True, exist_ok=True)
     if out_path is None:
         out_path = reports_dir / "fruitvision_model_evaluation_report.pdf"
 

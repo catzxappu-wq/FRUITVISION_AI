@@ -420,6 +420,10 @@ def create_app(db_path: Optional[Path] = None, init_predictor: bool = False) -> 
     return app
 
 
+# Top-level Flask WSGI/ASGI entrypoint required by Vercel, Gunicorn, and Waitress
+app = create_app(init_predictor=False)
+
+
 if __name__ == "__main__":
-    application = create_app(init_predictor=True)
-    application.run(host=Config.HOST, port=Config.PORT, debug=False)
+    get_predictor()
+    app.run(host=Config.HOST, port=Config.PORT, debug=False)

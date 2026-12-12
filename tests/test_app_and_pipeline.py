@@ -138,8 +138,11 @@ def test_database_initialization_and_summary(tmp_path):
 
 def test_portability_and_cross_platform_paths():
     import yaml
-    from app import _to_static_rel
+    from flask import Flask
+    from app import app as top_level_app, _to_static_rel
     from config import Config
+
+    assert isinstance(top_level_app, Flask)
 
     # Relative POSIX conversion must work across Windows and Unix-style paths
     assert Config.to_project_rel(r"C:\some\dir\FRUITVISION_AI\static\uploads\img.jpg") == "static/uploads/img.jpg"
