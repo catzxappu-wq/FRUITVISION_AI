@@ -1,0 +1,65 @@
+label_id,task_type,class_index,class_name,produce_category,produce_type,description
+od_0,object_detection,0,almond,produce,almond,YOLO detection class for almond
+od_1,object_detection,1,apple,fruit,apple,YOLO detection class for Apple
+od_2,object_detection,2,apricot,fruit,apricot,YOLO detection class for Apricot
+od_3,object_detection,3,artichoke,produce,artichoke,YOLO detection class for artichoke
+od_4,object_detection,4,asparagus,vegetable,asparagus,YOLO detection class for Asparagus
+od_5,object_detection,5,avocado,fruit,avocado,YOLO detection class for Avocado
+od_6,object_detection,6,banana,fruit,banana,YOLO detection class for Banana
+od_7,object_detection,7,bean_curd,produce,bean_curd,YOLO detection class for bean_curd
+od_8,object_detection,8,capsicum,vegetable,capsicum,YOLO detection class for Capsicum
+od_9,object_detection,9,blackberry,produce,blackberry,YOLO detection class for blackberry
+od_10,object_detection,10,blueberry,fruit,blueberry,YOLO detection class for Blueberry
+od_11,object_detection,11,broccoli,vegetable,broccoli,YOLO detection class for Broccoli
+od_12,object_detection,12,brussels_sprouts,produce,brussels_sprouts,YOLO detection class for brussels_sprouts
+od_13,object_detection,13,muskmelon,fruit,muskmelon,YOLO detection class for Muskmelon
+od_14,object_detection,14,carrot,vegetable,carrot,YOLO detection class for Carrot
+od_15,object_detection,15,cauliflower,vegetable,cauliflower,YOLO detection class for Cauliflower
+od_16,object_detection,16,cayenne,produce,cayenne,YOLO detection class for cayenne
+od_17,object_detection,17,celery,vegetable,celery,YOLO detection class for Celery
+od_18,object_detection,18,cherry,fruit,cherry,YOLO detection class for Cherry
+od_19,object_detection,19,chickpea,produce,chickpea,YOLO detection class for chickpea
+od_20,object_detection,20,green_chilli,vegetable,green_chilli,YOLO detection class for Green Chilli
+od_21,object_detection,21,clementine,produce,clementine,YOLO detection class for clementine
+od_22,object_detection,22,coconut,fruit,coconut,YOLO detection class for Coconut
+od_23,object_detection,23,corn,vegetable,corn,YOLO detection class for Corn
+od_24,object_detection,24,cucumber,vegetable,cucumber,YOLO detection class for Cucumber
+od_25,object_detection,25,dates,fruit,dates,YOLO detection class for Dates
+od_26,object_detection,26,brinjal,vegetable,brinjal,YOLO detection class for Brinjal
+od_27,object_detection,27,fig,fruit,fig,YOLO detection class for Fig
+od_28,object_detection,28,garlic,vegetable,garlic,YOLO detection class for Garlic
+od_29,object_detection,29,ginger,vegetable,ginger,YOLO detection class for Ginger
+od_30,object_detection,30,strawberry,fruit,strawberry,YOLO detection class for Strawberry
+od_31,object_detection,31,gourd,produce,gourd,YOLO detection class for gourd
+od_32,object_detection,32,grapes,fruit,grapes,YOLO detection class for Grapes
+od_33,object_detection,33,green_bean,produce,green_bean,YOLO detection class for green_bean
+od_34,object_detection,34,onion,vegetable,onion,YOLO detection class for Onion
+od_35,object_detection,35,tomato,vegetable,tomato,YOLO detection class for Tomato
+od_36,object_detection,36,kiwi,fruit,kiwi,YOLO detection class for Kiwi
+od_37,object_detection,37,lemon,fruit,lemon,YOLO detection class for Lemon
+od_38,object_detection,38,lettuce,vegetable,lettuce,YOLO detection class for Lettuce
+od_39,object_detection,39,mandarin_orange,produce,mandarin_orange,YOLO detection class for mandarin_orange
+od_40,object_detection,40,mushroom,vegetable,mushroom,YOLO detection class for Mushroom
+od_41,object_detection,41,orange,fruit,orange,YOLO detection class for Orange
+od_42,object_detection,42,papaya,fruit,papaya,YOLO detection class for Papaya
+od_43,object_detection,43,peas,vegetable,peas,YOLO detection class for Peas
+od_44,object_detection,44,peach,fruit,peach,YOLO detection class for Peach
+od_45,object_detection,45,pear,fruit,pear,YOLO detection class for Pear
+od_46,object_detection,46,persimmon,produce,persimmon,YOLO detection class for persimmon
+od_47,object_detection,47,pickle,produce,pickle,YOLO detection class for pickle
+od_48,object_detection,48,pineapple,fruit,pineapple,YOLO detection class for Pineapple
+od_49,object_detection,49,potato,vegetable,potato,YOLO detection class for Potato
+od_50,object_detection,50,prune,produce,prune,YOLO detection class for prune
+od_51,object_detection,51,pumpkin,vegetable,pumpkin,YOLO detection class for Pumpkin
+od_52,object_detection,52,radish,vegetable,radish,YOLO detection class for Radish
+od_53,object_detection,53,raspberry,fruit,raspberry,YOLO detection class for Raspberry
+od_54,object_detection,54,sweet_potato,vegetable,sweet_potato,YOLO detection class for Sweet Potato
+od_55,object_detection,55,turnip,vegetable,turnip,YOLO detection class for Turnip
+od_56,object_detection,56,watermelon,fruit,watermelon,YOLO detection class for Watermelon
+od_57,object_detection,57,zucchini,vegetable,zucchini,YOLO detection class for Zucchini
+rip_0,ripeness,0,unripe,all,all,Universal ripeness stage: unripe
+rip_1,ripeness,1,semi_ripe,all,all,Universal ripeness stage: semi_ripe
+rip_2,ripeness,2,ripe,all,all,Universal ripeness stage: ripe
+rip_3,ripeness,3,overripe,all,all,Universal ripeness stage: overripe
+fr_0,freshness,0,fresh,all,all,Freshness/defect state: fresh
+fr_1,freshness,1,defective_rotten,all,all,Freshness/defect state: defective_rotten

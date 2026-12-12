@@ -1,0 +1,61 @@
+{
+  "corrupted_removed": 0,
+  "duplicates_removed": 969,
+  "tasks": {
+    "object_detection": {
+      "total": 10153,
+      "splits": {
+        "train": 7136,
+        "val": 1521,
+        "test": 1496
+      },
+      "num_classes": 65,
+      "top_classes": {
+        "banana": 1443,
+        "broccoli": 974,
+        "tomato": 825,
+        "apple": 822,
+        "carrot": 607,
+        "orange": 552,
+        "capsicum": 419,
+        "lettuce": 402,
+        "onion": 385,
+        "lemon": 334,
+        "cucumber": 314,
+        "strawberry": 258,
+        "mushroom": 237,
+        "cauliflower": 221,
+        "pumpkin": 180
+      }
+    },
+    "ripeness": {
+      "total": 6055,
+      "splits": {
+        "train": 4240,
+        "val": 909,
+        "test": 906
+      },
+      "num_classes": 4,
+      "top_classes": {
+        "unripe": 2740,
+        "ripe": 2639,
+        "overripe": 345,
+        "semi_ripe": 331
+      }
+    },
+    "freshness": {
+      "total": 4687,
+      "splits": {
+        "val": 703,
+        "train": 3282,
+        "test": 702
+      },
+      "num_classes": 2,
+      "top_classes": {
+        "defective_rotten": 2474,
+        "fresh": 2213
+      }
+    }
+  },
+  "total_verified_images": 20895
+}
