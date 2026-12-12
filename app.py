@@ -108,8 +108,7 @@ def admin_required(fn: Callable) -> Callable:
     return wrapper
 
 
-def create_app(db_path: Optional[Path] = None, init_predictor: bool = False) -> Flask:
-    app = Flask(__name__, template_folder="templates", static_folder="static")
+def register_app(app: Flask, db_path: Optional[Path] = None, init_predictor: bool = False) -> Flask:
     app.config.from_object(Config)
     if db_path is not None:
         app.config["SQLITE_DB_PATH"] = db_path
@@ -420,8 +419,14 @@ def create_app(db_path: Optional[Path] = None, init_predictor: bool = False) -> 
     return app
 
 
+def create_app(db_path: Optional[Path] = None, init_predictor: bool = False) -> Flask:
+    flask_app = Flask(__name__, template_folder="templates", static_folder="static")
+    return register_app(flask_app, db_path=db_path, init_predictor=init_predictor)
+
+
 # Top-level Flask WSGI/ASGI entrypoint required by Vercel, Gunicorn, and Waitress
-app = create_app(init_predictor=False)
+app = Flask(__name__, template_folder="templates", static_folder="static")
+register_app(app, init_predictor=False)
 
 
 if __name__ == "__main__":
