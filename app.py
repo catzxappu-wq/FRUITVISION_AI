@@ -16,8 +16,8 @@ from functools import wraps
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
+from flask import Flask
 from flask import (
-    Flask,
     Response,
     abort,
     flash,
@@ -56,6 +56,9 @@ from weather.weather_service import fetch_weather_for_location  # noqa: E402
 
 csrf = CSRFProtect()
 _PREDICTOR: Optional[FruitVisionPredictor] = None
+
+# Explicit module-level Flask instance for WSGI/Vercel static & runtime inspection
+app = Flask(__name__, template_folder="templates", static_folder="static")
 
 
 def get_predictor() -> FruitVisionPredictor:
@@ -424,8 +427,6 @@ def create_app(db_path: Optional[Path] = None, init_predictor: bool = False) -> 
     return register_app(flask_app, db_path=db_path, init_predictor=init_predictor)
 
 
-# Top-level Flask WSGI/ASGI entrypoint required by Vercel, Gunicorn, and Waitress
-app = Flask(__name__, template_folder="templates", static_folder="static")
 register_app(app, init_predictor=False)
 
 
