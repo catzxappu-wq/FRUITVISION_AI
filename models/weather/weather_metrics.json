@@ -1,0 +1,69 @@
+{
+  "real_weather_records": 726,
+  "splits": {
+    "train": 506,
+    "val": 92,
+    "test": 128
+  },
+  "selected_model": "WeatherContext_GradientBoosting",
+  "selected_model_path": "models/weather/weather_risk_model.joblib",
+  "weather_improves_over_visual_only": true,
+  "f1_gain_over_visual_only": 0.3074,
+  "models": {
+    "VisualOnly_RandomForest": {
+      "accuracy": 0.8828,
+      "precision": 0.381,
+      "recall": 0.8,
+      "f1_score": 0.5161,
+      "roc_auc": 0.8754,
+      "features_used": [
+        "visual_ripeness_score",
+        "visual_defect_score",
+        "ethylene_sensitive",
+        "optimal_temp_max_c"
+      ]
+    },
+    "WeatherContext_RandomForest": {
+      "accuracy": 0.9688,
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1_score": 0.75,
+      "roc_auc": 0.9987,
+      "features_used": [
+        "visual_ripeness_score",
+        "visual_defect_score",
+        "ethylene_sensitive",
+        "optimal_temp_max_c",
+        "temperature_c",
+        "relative_humidity_pct",
+        "rainfall_mm",
+        "hist_7d_avg_temp_c",
+        "hist_7d_avg_humidity_pct",
+        "refrigerated",
+        "temp_excess_c",
+        "humidity_stress_pct"
+      ]
+    },
+    "WeatherContext_GradientBoosting": {
+      "accuracy": 0.9766,
+      "precision": 1.0,
+      "recall": 0.7,
+      "f1_score": 0.8235,
+      "roc_auc": 0.9983,
+      "features_used": [
+        "visual_ripeness_score",
+        "visual_defect_score",
+        "ethylene_sensitive",
+        "optimal_temp_max_c",
+        "temperature_c",
+        "relative_humidity_pct",
+        "rainfall_mm",
+        "hist_7d_avg_temp_c",
+        "hist_7d_avg_humidity_pct",
+        "refrigerated",
+        "temp_excess_c",
+        "humidity_stress_pct"
+      ]
+    }
+  }
+}
