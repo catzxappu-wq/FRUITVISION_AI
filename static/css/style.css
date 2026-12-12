@@ -1,0 +1,80 @@
+:root {
+  --fv-primary: #1b5e20;
+  --fv-primary-light: #2e7d32;
+  --fv-accent: #f9a825;
+  --fv-bg: #f4f7f5;
+  --fv-card-shadow: 0 4px 18px rgba(27, 94, 32, 0.08);
+}
+
+body {
+  background-color: var(--fv-bg);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.navbar-fv {
+  background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+.card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: var(--fv-card-shadow);
+}
+
+.stat-card {
+  transition: transform 0.15s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+}
+
+.stat-value {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--fv-primary);
+}
+
+.preview-box {
+  min-height: 240px;
+  border: 2px dashed #c8e6c9;
+  border-radius: 10px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.preview-box img,
+.preview-box video {
+  max-height: 360px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.badge-fresh {
+  background-color: #2e7d32;
+  color: #fff;
+}
+
+.badge-rotten {
+  background-color: #c62828;
+  color: #fff;
+}
+
+.badge-risk-high {
+  background-color: #d32f2f;
+  color: #fff;
+}
+
+.badge-risk-moderate {
+  background-color: #f57c00;
+  color: #fff;
+}
+
+.badge-risk-low {
+  background-color: #2e7d32;
+  color: #fff;
+}

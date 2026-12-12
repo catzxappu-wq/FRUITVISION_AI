@@ -1,0 +1,14 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+.yolo_cfg/
+.mpl_cfg/
+.torch_cache/
+datasets/raw/
+datasets/_cache/
+datasets/_staging/
+static/uploads/*
+static/processed/*
+.env

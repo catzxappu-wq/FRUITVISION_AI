@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — FRUITVISION AI{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h6 class="fw-bold">System Health &amp; Trained Artifacts</h6>
+      <ul class="list-group list-group-flush small">
+        {% for k, ok in model_status.items() %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ k }}</span>
+          <span class="badge {{ 'bg-success' if ok else 'bg-danger' }}">{{ 'Ready' if ok else 'Missing' }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card p-3">
+      <h6 class="fw-bold">Registered Users ({{ users|length }}) | Categories: {{ cat_count }} | Predictions: {{ pred_count }}</h6>
+      <table class="table table-sm small mb-0">
+        <thead class="table-light"><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Created</th></tr></thead>
+        <tbody>
+          {% for u in users %}
+          <tr><td>{{ u.id }}</td><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ u.created_at }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

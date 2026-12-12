@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Detect &amp; Analyze — FRUITVISION AI{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-camera me-2 text-success"></i>Image Upload &amp; Live Camera</h5>
+
+      <div class="mb-3 d-flex gap-2">
+        <button type="button" id="startCameraBtn" class="btn btn-outline-success btn-sm"><i class="bi bi-camera-video me-1"></i>Start Live Camera</button>
+        <button type="button" id="captureFrameBtn" class="btn btn-warning btn-sm d-none"><i class="bi bi-shutter me-1"></i>Capture Frame</button>
+        <button type="button" id="stopCameraBtn" class="btn btn-outline-danger btn-sm d-none">Stop Camera</button>
+      </div>
+      <video id="cameraStream" class="w-100 rounded mb-3 d-none" autoplay playsinline></video>
+      <canvas id="captureCanvas" class="d-none"></canvas>
+
+      <form id="detectForm" method="POST" action="{{ url_for('detect') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="source_mode" id="sourceModeInput" value="upload">
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Upload Produce Image</label>
+          <input type="file" name="image" id="imageInput" accept=".jpg,.jpeg,.png,.webp,.bmp" class="form-control" required>
+        </div>
+
+        <div class="preview-box mb-3 p-2">
+          <span id="previewPlaceholder" class="text-muted small">Image preview will appear here</span>
+          <img id="imagePreview" src="#" alt="Preview" class="d-none">
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Location (City)</label>
+            <input type="text" name="location" class="form-control form-control-sm" placeholder="e.g., Bengaluru" value="Bengaluru">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Latitude</label>
+            <input type="number" step="any" name="latitude" class="form-control form-control-sm" placeholder="Optional">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold">Longitude</label>
+            <input type="number" step="any" name="longitude" class="form-control form-control-sm" placeholder="Optional">
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Exposure</label>
+            <select name="exposure_type" class="form-select form-select-sm">
+              <option value="ambient">Indoor / Ambient</option>
+              <option value="outdoor">Outdoor / Market</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Storage Condition</label>
+            <select name="storage_condition" class="form-select form-select-sm">
+              <option value="unrefrigerated">Unrefrigerated</option>
+              <option value="refrigerated">Refrigerated</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="analyzeBtn" class="btn btn-success w-100 fw-semibold">
+          <i class="bi bi-cpu me-1"></i>Analyze Produce
+        </button>
+        <div id="processingSpinner" class="text-center mt-3 d-none">
+          <div class="spinner-border text-success spinner-border-sm me-2"></div>
+          <span class="small text-muted">Running YOLO detection, OpenCV surface analysis, CNN models, and Open-Meteo weather check...</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Inspection Results (<code>{{ result.run_id }}</code>)</h5>
+        {% if prediction_id %}
+        <a href="{{ url_for('prediction_pdf', pred_id=prediction_id) }}" class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-file-pdf me-1"></i>Download PDF Report
+        </a>
+        {% endif %}
+      </div>
+
+      <div class="row g-2 mb-3 text-center">
+        <div class="col-3"><div class="p-2 bg-light rounded"><strong>{{ result.counts.total_objects }}</strong><div class="small text-muted">Objects</div></div></div>
+        <div class="col-3"><div class="p-2 bg-light rounded"><strong class="text-success">{{ result.counts.fruits }}</strong><div class="small text-muted">Fruits</div></div></div>
+        <div class="col-3"><div class="p-2 bg-light rounded"><strong class="text-warning">{{ result.counts.vegetables }}</strong><div class="small text-muted">Vegetables</div></div></div>
+        <div class="col-3"><div class="p-2 bg-light rounded"><strong>{{ result.counts.unknown }}</strong><div class="small text-muted">Unknown</div></div></div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-4">
+          <div class="small fw-semibold mb-1">Original Image</div>
+          <img src="{{ url_for('static', filename=result.input_image_rel) }}" class="img-fluid rounded border" alt="Original">
+        </div>
+        <div class="col-md-4">
+          <div class="small fw-semibold mb-1">YOLO Bounding Boxes</div>
+          <img src="{{ url_for('static', filename=result.annotated_image_rel) }}" class="img-fluid rounded border" alt="Detections">
+        </div>
+        <div class="col-md-4">
+          <div class="small fw-semibold mb-1">OpenCV Mask &amp; Defect Overlay</div>
+          <img src="{{ url_for('static', filename=result.processed_panel_rel) }}" class="img-fluid rounded border" alt="Processed">
+        </div>
+      </div>
+
+      {% if result.weather and result.weather.available %}
+      <div class="alert alert-success py-2 small">
+        <strong><i class="bi bi-cloud-sun me-1"></i>Live Weather ({{ result.weather.location_name }}):</strong>
+        {{ result.weather.temperature_c }}°C | {{ result.weather.relative_humidity_pct }}% RH |
+        Rain: {{ result.weather.rainfall_mm }} mm | Wind: {{ result.weather.wind_speed_kmh }} km/h
+        (7-Day Avg: {{ result.weather.hist_7d_avg_temp_c }}°C, {{ result.weather.hist_7d_avg_humidity_pct }}% RH)
+      </div>
+      {% else %}
+      <div class="alert alert-warning py-2 small">
+        <strong>Weather Note:</strong> {{ result.weather.error if result.weather else "Unavailable" }}
+      </div>
+      {% endif %}
+
+      <h6 class="fw-bold mt-3">Detected Objects &amp; Quality Breakdown</h6>
+      {% for det in result.detections %}
+      <div class="border rounded p-3 mb-3 bg-white">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <div>
+            <span class="fw-bold fs-6">{{ det.display_name }}</span>
+            <span class="badge bg-secondary ms-1">{{ det.category }}</span>
+            <span class="badge bg-info text-dark ms-1">Det Conf: {{ "%.2f"|format(det.confidence) }}</span>
+          </div>
+          <span class="badge {{ 'badge-fresh' if det.freshness_label == 'fresh' else 'badge-rotten' }}">
+            {{ det.freshness_label }} ({{ "%.2f"|format(det.freshness_confidence) }})
+          </span>
+        </div>
+        <div class="row small mb-2">
+          <div class="col-md-6">
+            <strong>Ripeness:</strong> {{ det.ripeness_stage_biological }} ({{ "%.2f"|format(det.ripeness_confidence) }})<br>
+            <strong>Visible Defects:</strong> {{ det.visible_defects | join(', ') }}
+          </div>
+          <div class="col-md-6">
+            <strong>OpenCV Color:</strong> G={{ det.opencv_features.green_pct }}% Y={{ det.opencv_features.yellow_pct }}% R={{ det.opencv_features.red_pct }}% Br={{ det.opencv_features.brown_pct }}%<br>
+            <strong>Spots/Bruising:</strong> Spots={{ det.opencv_features.dark_spots_pct }}% ({{ det.opencv_features.dark_spot_count }}) | Deterioration={{ det.opencv_features.visible_deterioration_score }}/100
+          </div>
+        </div>
+        {% if det.weather_advisory %}
+        <div class="bg-light p-2 rounded small">
+          <strong>Weather Advisory (Risk: {{ det.weather_advisory.risk_level }}):</strong>
+          <ul class="mb-1 ps-3">
+            {% for rec in det.weather_advisory.recommendations %}
+            <li>{{ rec }}</li>
+            {% endfor %}
+          </ul>
+          <span class="text-muted fst-italic">{{ det.weather_advisory.disclaimer }}</span>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card p-5 text-center text-muted">
+      <i class="bi bi-images fs-1 mb-2 text-success"></i>
+      <h5>Upload an image or capture from camera to begin multi-model inspection</h5>
+      <p class="small mb-0">FRUITVISION AI detects multiple fruits and vegetables, extracts OpenCV surface &amp; defect features, evaluates ripeness &amp; freshness, and integrates real Open-Meteo weather advisories.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — FRUITVISION AI{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3 class="fw-bold mb-0">Inspection &amp; Intelligence Dashboard</h3>
+    <p class="text-muted small mb-0">{{ app_subtitle }}</p>
+  </div>
+  <a href="{{ url_for('detect') }}" class="btn btn-success"><i class="bi bi-camera-fill me-1"></i>New Inspection</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card p-3 stat-card">
+      <div class="text-muted small">Total Objects Detected</div>
+      <div class="stat-value">{{ summary.totals.total_objects }}</div>
+      <div class="small text-muted">Across {{ summary.totals.total_inspections }} inspections</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 stat-card">
+      <div class="text-muted small">Total Fruits Identified</div>
+      <div class="stat-value text-success">{{ summary.totals.total_fruits }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 stat-card">
+      <div class="text-muted small">Total Vegetables Identified</div>
+      <div class="stat-value text-warning">{{ summary.totals.total_vegetables }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card p-3 stat-card">
+      <div class="text-muted small">Latest Weather Context</div>
+      {% if summary.latest_weather %}
+        <div class="fw-bold fs-5">{{ summary.latest_weather.temperature_c }}°C / {{ summary.latest_weather.relative_humidity_pct }}% RH</div>
+        <div class="small text-muted">{{ summary.latest_weather.location_name }}</div>
+      {% else %}
+        <div class="fw-semibold text-muted">No weather query logged yet</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h6 class="fw-bold mb-3">Ripeness Distribution</h6>
+      <canvas id="ripenessChart" height="170"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card p-3 h-100">
+      <h6 class="fw-bold mb-3">Freshness Statistics</h6>
+      <canvas id="freshnessChart" height="170"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-3">
+      <h6 class="fw-bold mb-3">Recent Predictions</h6>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Run ID</th><th>Mode</th><th>Objects</th><th>Fruits / Veg</th><th>Location</th><th>Timestamp</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for p in summary.recent_predictions %}
+            <tr>
+              <td><code>{{ p.run_id }}</code></td>
+              <td>{{ p.source_mode }}</td>
+              <td>{{ p.total_objects }}</td>
+              <td>{{ p.fruit_count }} / {{ p.vegetable_count }}</td>
+              <td>{{ p.location_name or "—" }}</td>
+              <td class="small text-muted">{{ p.created_at }}</td>
+              <td><a href="{{ url_for('prediction_detail', pred_id=p.id) }}" class="btn btn-xs btn-outline-success btn-sm">View</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-3">No inspections recorded yet. Upload an image on the Detect page!</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-3">
+      <h6 class="fw-bold mb-3">Validated Model Performance</h6>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Module</th><th>Model</th><th>Primary</th><th>Secondary</th></tr>
+          </thead>
+          <tbody>
+            {% for m in summary.model_metrics %}
+            <tr>
+              <td class="small fw-semibold">{{ m.module_name }}</td>
+              <td class="small">{{ m.model_name }}</td>
+              <td><span class="badge bg-success">{{ m.primary_metric_name }}: {{ m.primary_metric_value }}</span></td>
+              <td class="small">{{ m.secondary_metric_name }}: {{ m.secondary_metric_value }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">Model evaluation metrics will appear after training finishes.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const ripData = {{ summary.ripeness_distribution | tojson }};
+const freshData = {{ summary.freshness_distribution | tojson }};
+new Chart(document.getElementById("ripenessChart"), {
+  type: "bar",
+  data: {
+    labels: Object.keys(ripData),
+    datasets: [{ label: "Count", data: Object.values(ripData), backgroundColor: ["#66bb6a", "#fbc02d", "#ffa726", "#8d6e63", "#90a4ae"] }]
+  },
+  options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+});
+new Chart(document.getElementById("freshnessChart"), {
+  type: "doughnut",
+  data: {
+    labels: Object.keys(freshData),
+    datasets: [{ data: Object.values(freshData), backgroundColor: ["#2e7d32", "#c62828", "#78909c"] }]
+  }
+});
+</script>
+{% endblock %}

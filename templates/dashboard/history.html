@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Prediction History — FRUITVISION AI{% endblock %}
+{% block content %}
+<div class="card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">Prediction History</h4>
+    <a href="{{ url_for('export_history_csv') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-download me-1"></i>Export CSV</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr><th>ID</th><th>Run ID</th><th>Mode</th><th>Objects</th><th>Fruits</th><th>Vegetables</th><th>Location</th><th>Weather</th><th>Timestamp</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td>{{ p.id }}</td>
+          <td><code>{{ p.run_id }}</code></td>
+          <td>{{ p.source_mode }}</td>
+          <td>{{ p.total_objects }}</td>
+          <td>{{ p.fruit_count }}</td>
+          <td>{{ p.vegetable_count }}</td>
+          <td>{{ p.location_name or "—" }}</td>
+          <td>{% if p.temperature_c is not none %}{{ p.temperature_c }}°C / {{ p.relative_humidity_pct }}%{% else %}—{% endif %}</td>
+          <td class="small text-muted">{{ p.created_at }}</td>
+          <td>
+            <a href="{{ url_for('prediction_detail', pred_id=p.id) }}" class="btn btn-sm btn-outline-primary">Details</a>
+            <a href="{{ url_for('prediction_pdf', pred_id=p.id) }}" class="btn btn-sm btn-outline-secondary">PDF</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No predictions recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

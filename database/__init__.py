@@ -1,0 +1,1 @@
+"""FRUITVISION AI - database package."""

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Inspection {{ detail.run_id }} — FRUITVISION AI{% endblock %}
+{% block content %}
+<div class="card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h4 class="fw-bold mb-0">Detailed Inspection: <code>{{ detail.run_id }}</code></h4>
+      <span class="small text-muted">Timestamp: {{ detail.created_at }} | Mode: {{ detail.source_mode }} | Exposure: {{ detail.exposure_type }} | Storage: {{ detail.storage_condition }}</span>
+    </div>
+    <a href="{{ url_for('prediction_pdf', pred_id=detail.id) }}" class="btn btn-success btn-sm"><i class="bi bi-file-pdf me-1"></i>Download PDF</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    {% if detail.original_rel %}
+    <div class="col-md-4"><div class="small fw-semibold mb-1">Original</div><img src="{{ url_for('static', filename=detail.original_rel) }}" class="img-fluid rounded border"></div>
+    {% endif %}
+    {% if detail.annotated_rel %}
+    <div class="col-md-4"><div class="small fw-semibold mb-1">Detections</div><img src="{{ url_for('static', filename=detail.annotated_rel) }}" class="img-fluid rounded border"></div>
+    {% endif %}
+    {% if detail.processed_rel %}
+    <div class="col-md-4"><div class="small fw-semibold mb-1">OpenCV Processing Panel</div><img src="{{ url_for('static', filename=detail.processed_rel) }}" class="img-fluid rounded border"></div>
+    {% endif %}
+  </div>
+
+  <h5 class="fw-bold">Detected Objects ({{ detail.detected_objects|length }})</h5>
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle small">
+      <thead class="table-light">
+        <tr><th>Produce</th><th>Category</th><th>Conf</th><th>Ripeness (Biological)</th><th>Freshness</th><th>Visible Defects</th><th>Deterioration</th></tr>
+      </thead>
+      <tbody>
+        {% for obj in detail.detected_objects %}
+        <tr>
+          <td class="fw-semibold">{{ obj.display_name }}</td>
+          <td>{{ obj.category }}</td>
+          <td>{{ "%.2f"|format(obj.confidence) }}</td>
+          <td>{{ obj.ripeness_biological }}</td>
+          <td>{{ obj.freshness_label }} ({{ "%.2f"|format(obj.freshness_confidence) }})</td>
+          <td>{{ obj.visible_defects | join(', ') }}</td>
+          <td>{{ obj.deterioration_score }}/100</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

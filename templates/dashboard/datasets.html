@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Dataset Management — FRUITVISION AI{% endblock %}
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3">Verified Dataset Statistics (70% / 15% / 15% Leakage-Free Splits)</h5>
+      {% if stats.tasks %}
+      <p class="small text-muted">Total verified unique images: <strong>{{ stats.total_verified_images }}</strong> | Corrupted removed: {{ stats.corrupted_removed }} | Duplicates removed: {{ stats.duplicates_removed }}</p>
+      <table class="table table-sm table-bordered">
+        <thead class="table-light"><tr><th>Task</th><th>Total</th><th>Train (70%)</th><th>Val (15%)</th><th>Test (15%)</th><th>Classes</th></tr></thead>
+        <tbody>
+          {% for tname, tinfo in stats.tasks.items() %}
+          <tr>
+            <td class="fw-semibold">{{ tname }}</td>
+            <td>{{ tinfo.total }}</td>
+            <td>{{ tinfo.splits.train }}</td>
+            <td>{{ tinfo.splits.val }}</td>
+            <td>{{ tinfo.splits.test }}</td>
+            <td>{{ tinfo.num_classes }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+
+      <h6 class="fw-bold mt-4">Verified Source Registry &amp; Licenses</h6>
+      <div class="table-responsive">
+        <table class="table table-sm table-striped small">
+          <thead><tr><th>Source</th><th>Platform</th><th>License</th><th>Task</th><th>Verified Files</th></tr></thead>
+          <tbody>
+            {% for s in sources %}
+            <tr><td>{{ s.source_name }}</td><td>{{ s.platform }}</td><td>{{ s.license }}</td><td>{{ s.task_type }}</td><td>{{ s.verified_file_count }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3">Add New Produce Category</h5>
+      <form method="POST" action="{{ url_for('datasets_page') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <label class="form-label small">Canonical ID (lowercase)</label>
+          <input type="text" name="canonical_name" class="form-control form-control-sm" placeholder="e.g., starfruit" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Display Name</label>
+          <input type="text" name="display_name" class="form-control form-control-sm" placeholder="e.g., Starfruit" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small">Category</label>
+          <select name="category" class="form-select form-select-sm">
+            <option value="fruit">Fruit</option>
+            <option value="vegetable">Vegetable</option>
+          </select>
+        </div>
+        <div class="form-check mb-3">
+          <input type="checkbox" class="form-check-input" name="ripeness_applicable" id="ripApp" checked>
+          <label class="form-check-label small" for="ripApp">Ripeness stages meaningful</label>
+        </div>
+        <button type="submit" class="btn btn-success btn-sm w-100">Register Category</button>
+      </form>
+      <hr>
+      <div class="small text-muted">Currently registered: <strong>{{ categories|length }}</strong> global produce categories.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

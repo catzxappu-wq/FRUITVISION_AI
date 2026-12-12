@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Weather Dashboard — FRUITVISION AI{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3"><i class="bi bi-cloud-sun me-2 text-warning"></i>Live Open-Meteo Weather Query</h5>
+      <form method="POST" action="{{ url_for('weather_dashboard') }}" class="d-flex gap-2 mb-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="location" class="form-control" value="{{ location }}" placeholder="Enter city name">
+        <button type="submit" class="btn btn-success">Fetch</button>
+      </form>
+      {% if weather and weather.available %}
+      <ul class="list-group list-group-flush small">
+        <li class="list-group-item d-flex justify-content-between"><span>Location</span><strong>{{ weather.location_name }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Temperature</span><strong>{{ weather.temperature_c }} °C</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Relative Humidity</span><strong>{{ weather.relative_humidity_pct }} %</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Rainfall</span><strong>{{ weather.rainfall_mm }} mm</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Wind Speed</span><strong>{{ weather.wind_speed_kmh }} km/h</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Past 7-Day Avg Temp</span><strong>{{ weather.hist_7d_avg_temp_c }} °C</strong></li>
+        <li class="list-group-item d-flex justify-content-between"><span>Past 7-Day Avg Humidity</span><strong>{{ weather.hist_7d_avg_humidity_pct }} %</strong></li>
+      </ul>
+      {% else %}
+      <div class="alert alert-warning small">{{ weather.error if weather else "Weather unavailable" }}</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card p-4">
+      <h5 class="fw-bold mb-3">Visual-Only vs. Weather-Context Post-Harvest Risk Analysis</h5>
+      {% if weather_metrics %}
+      <p class="small text-muted">Evaluated on <strong>{{ weather_metrics.real_weather_records }}</strong> genuine Open-Meteo historical records. F1 gain from weather context: <strong>{{ weather_metrics.f1_gain_over_visual_only }}</strong>.</p>
+      <img src="{{ url_for('serve_result_artifact', subpath='weather/visual_vs_weather_comparison.png') }}" class="img-fluid rounded border" alt="Weather Comparison">
+      {% else %}
+      <p class="text-muted small">Train the weather model (<code>training/train_weather_model.py</code>) to view real comparison charts.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
