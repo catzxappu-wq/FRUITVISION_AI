@@ -18,3 +18,5 @@ static/uploads/*
 static/processed/*
 .env
 *.zip
+results/yolo/train_run/weights/
+yolov8n.pt
