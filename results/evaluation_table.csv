@@ -1,0 +1,5 @@
+module,model_name,primary_metric,primary_score,secondary_metric,secondary_score,precision,recall,artifact_exists
+Object Detection,yolov8n.pt,mAP50,0.0613,mAP50-95,0.0316,0.5154,0.0891,True
+Ripeness Classification,Ripeness_MobileNetV2,Accuracy,0.9857,F1-Weighted,0.9862,0.9879,0.9857,True
+Freshness & Defect Classification,Freshness_MobileNetV2,Accuracy,0.9829,F1-Weighted,0.9829,0.9829,0.9829,True
+Weather-Context Risk,WeatherContext_GradientBoosting,Accuracy,0.9766,F1-Score,0.8235,1.0,0.7,True

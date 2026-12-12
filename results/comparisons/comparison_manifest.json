@@ -1,0 +1,4 @@
+{
+  "cnn_vs_mobilenetv2": "results/comparisons/cnn_vs_mobilenetv2_comparison.png",
+  "visual_vs_weather": "results/comparisons/visual_vs_weather_risk_comparison.png"
+}
